@@ -1,0 +1,30 @@
+# Environments
+.venv/
+venv/
+env/
+uvcache/
+utmp/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+.jupyter_runtime/
+.jupyter_config/
+.ipython/
+.mplconfig/
+
+# Temp / logs
+tmp/
+tmd*/
+*.log
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
