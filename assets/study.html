@@ -1,0 +1,229 @@
+<div class="study">
+  <header>
+    <h1>
+      <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Churn
+      Reliability Lab
+    </h1>
+    <nav aria-label="Study">
+      <button data-id="home" aria-pressed="true">Overview</button
+      ><button data-id="science" aria-pressed="false">Explore</button
+      ><button data-id="leak" aria-pressed="false">Leakage</button
+      ><button data-id="evidence" aria-pressed="false">Evidence</button
+      ><button data-id="costs" aria-pressed="false">Costs</button
+      ><button data-id="cohort" aria-pressed="false">Cohorts</button>
+    </nav>
+    <a
+      href="https://github.com/kavinhibrizy/spotify-churn-prediction"
+      target="_blank"
+      rel="noopener"
+      ><span id="rowCount"></span> records　 GitHub ↗</a
+    >
+  </header>
+  <main>
+    <section id="home">
+      <div class="sectiontitle">
+        <h2>Churn at a glance</h2>
+        <button class="undo" id="resetAll">Reset</button>
+      </div>
+      <div class="overview">
+        <div class="storybox">
+          <button id="quality" class="tile" data-go="evidence">
+            <span class="jump">Evidence ↗</span><strong>Can we predict churn?</strong
+            ><span class="mini"></span>
+          </button>
+          <aside class="analysis" aria-live="polite" id="qualityNote"></aside>
+        </div>
+        <div class="storybox">
+          <button id="why" class="tile" data-go="leakage">
+            <span class="jump">Leakage ↗</span><strong>Why did one score look high?</strong
+            ><span class="mini"></span>
+          </button>
+          <aside class="analysis" aria-live="polite" id="whyNote"></aside>
+        </div>
+        <div class="storybox">
+          <button id="price" class="tile" data-go="costs">
+            <span class="jump">Costs ↗</span><strong>Which contact policy costs less?</strong
+            ><span class="mini"></span>
+          </button>
+          <aside class="analysis" aria-live="polite" id="priceNote"></aside>
+        </div>
+      </div>
+    </section>
+    <section hidden id="science"><div id="exploreHost"></div></section>
+    <section hidden id="leak">
+      <div class="sectiontitle">
+        <h2>When does the split happen?</h2>
+        <button class="undo" id="resetLeak">Reset</button>
+      </div>
+      <div class="duet">
+        <div class="pane">
+          <div id="protocolChart"></div>
+          <p class="hint">Select a protocol or any of its five folds.</p>
+        </div>
+        <aside class="analysis" aria-live="polite" id="leakNote"></aside>
+      </div>
+      <div class="pane" id="steps"></div>
+      <div id="deckHost"></div>
+      <aside class="analysis" aria-live="polite" id="deckNote"></aside>
+      <details>
+        <summary>Compare split orders</summary>
+        <div class="order">
+          <h3>Split order</h3>
+          <strong class="valid">Valid · Inside fold</strong>
+          <ol>
+            <li>Split into folds.</li>
+            <li>Fit preprocessing on training rows.</li>
+            <li>Interpolate training rows only.</li>
+            <li>Score original validation rows.</li>
+          </ol>
+          <strong class="invalid">Invalid · Before CV</strong>
+          <ol>
+            <li>Fit preprocessing on all development rows.</li>
+            <li>Interpolate across that entire set.</li>
+            <li>Split into folds.</li>
+            <li>Score balanced folds with synthetic rows.</li>
+          </ol>
+        </div>
+      </details>
+      <div class="note">
+        The invalid protocol also changes the validation population. Its folds cannot be paired with
+        the valid folds.
+      </div>
+      <details>
+        <summary>Show fold details</summary>
+        <div id="foldData"></div>
+      </details>
+    </section>
+    <section hidden id="evidence">
+      <div class="sectiontitle">
+        <h2>Model versus baseline</h2>
+        <button class="undo" id="resetEvidence">Reset</button>
+      </div>
+      <div class="duet">
+        <div class="pane">
+          <div id="scores"></div>
+          <div class="hint">Scale 0–1 · Select a pair to inspect its uncertainty.</div>
+        </div>
+        <aside class="analysis" aria-live="polite" id="scoreNote"></aside>
+      </div>
+      <div class="duet">
+        <div class="pane">
+          <div class="flex" id="metric"></div>
+          <div id="interval"></div>
+        </div>
+        <aside class="analysis" aria-live="polite" id="intervalNote"></aside>
+      </div>
+      <details>
+        <summary>Holdout comparison and method</summary>
+        <p class="legend">
+          The 1,000 bootstrap draws resample previously used holdout rows for one fitted model. They
+          exclude uncertainty from retraining or future populations.
+        </p>
+        <div id="holdoutTable"></div>
+        <p class="legend">Positive improvement favors the model. Lower Brier loss is better.</p>
+      </details>
+      <h2>Observed churn in the full dataset</h2>
+      <div class="flex">
+        <label>Break down by　<select id="group"></select></label
+        ><label>Filter listeners　<select id="within"></select></label>
+      </div>
+      <div class="duet">
+        <div class="pane">
+          <div id="cohorts"></div>
+          <button id="inspectGroup">Open in Cohorts ↗</button>
+        </div>
+        <aside class="analysis" aria-live="polite" id="groupNote"></aside>
+      </div>
+    </section>
+    <section hidden id="costs">
+      <div class="sectiontitle">
+        <h2>Hypothetical cost per listener</h2>
+        <button class="undo" id="reset">Reset</button>
+      </div>
+      <div id="policy">
+        <div class="duet">
+          <div class="pane">
+            <div id="policyKeys"></div>
+            <div
+              id="surface"
+              tabindex="0"
+              role="slider"
+              aria-label="Contact coverage"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
+            <div class="hint">Drag or use arrow keys to set contact coverage.</div>
+          </div>
+          <aside class="analysis" aria-live="polite" id="costNote"></aside>
+        </div>
+        <table class="results">
+          <thead>
+            <tr>
+              <th>Policy</th>
+              <th>Expected cost per user</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="winner"></p>
+      </div>
+      <div class="flex" id="presets"></div>
+      <form id="form">
+        <label
+          >Churn prevalence<input id="prev" type="number" min="0" max="1" step="any" required
+        /></label>
+        <label
+          >Contact coverage<output></output
+          ><input type="range" min="0" max="100" step="5" value="20"
+        /></label>
+        <label
+          >Cost per missed churner<output></output
+          ><input type="range" min="0" max="10" step="0.5" value="5"
+        /></label>
+        <label
+          >Cost per unnecessary contact<output></output
+          ><input type="range" min="0" max="10" step="0.5" value="1"
+        /></label>
+      </form>
+      <p class="legend">
+        Costs assume correct contacts cost nothing and contact does not change churn.
+      </p>
+    </section>
+    <section hidden id="cohort">
+      <div class="sectiontitle">
+        <h2>Churn by listener group</h2>
+        <button class="undo" id="chr">Reset</button>
+      </div>
+      <div class="duet">
+        <div class="pane">
+          <div class="flex" id="dims"></div>
+          <div id="rates"></div>
+          <p class="hint">
+            Whiskers show 95% Wilson intervals. The dashed line marks all listeners. Select a bar to
+            filter.
+          </p>
+        </div>
+        <aside class="analysis" aria-live="polite" id="rateNote"></aside>
+      </div>
+      <div class="box" id="chf"></div>
+      <div class="box k" id="chk" aria-live="polite"></div>
+      <div class="duet">
+        <div class="pane">
+          <h3>Churn by market and plan</h3>
+          <div id="chm"></div>
+          <p class="hint">
+            ▲ Above or ▼ below the overall rate by interval. Device, age and skip filters apply
+            across cells.
+          </p>
+        </div>
+        <aside class="analysis" aria-live="polite" id="cellNote"></aside>
+      </div>
+      <button id="chx">Download cohort (CSV)</button>
+    </section>
+  </main>
+  <footer>
+    <strong>Do not use this model to target individuals.</strong> This study reuses a previous
+    holdout. Threshold exploration is descriptive.<br />Spotify-like research data. Source and
+    observation dates are unverified.
+  </footer>
+</div>

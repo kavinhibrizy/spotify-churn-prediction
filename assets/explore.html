@@ -4,71 +4,163 @@
     <button data-page="features" aria-pressed="false">Features</button>
     <button data-page="models" aria-pressed="false">Models</button>
     <button data-page="notebook" aria-pressed="false">Notebook</button>
+    <button class="resetScience">Reset</button>
   </div>
   <div id="threshold" class="page">
     <h2>Who gets missed when the cutoff moves?</h2>
     <p class="byline">Logistic regression · <span id="population"></span> · Holdout replay</p>
     <div class="top">
       <article class="distribution">
-        <div class="heading"><h3>Prediction scores</h3><span class="key"><span class="stay">Retained</span><span class="leave">Churned</span></span></div>
-        <div class="hist" id="hist" aria-label="Number of listeners by score, stacked by actual outcome">
-          <div class="bars"></div><div class="shade"></div><div class="cursor"><span></span></div>
+        <div class="heading">
+          <h3>Prediction scores</h3>
+          <span class="key"
+            ><span class="stay">Retained</span><span class="leave">Churned</span></span
+          >
+        </div>
+        <div
+          class="hist"
+          id="hist"
+          aria-label="Number of listeners by score, stacked by actual outcome"
+        >
+          <div class="bars"></div>
+          <div class="shade"></div>
+          <div class="cursor"><span></span></div>
         </div>
         <div class="ticks" id="axis"></div>
-        <div class="control"><label for="cutoff">Decision threshold</label><output for="cutoff" id="threshold-text"></output></div>
-        <input type="range" id="cutoff" min="0" max="1000" step="1" value="260" aria-label="Decision threshold in thousandths">
-        <div class="presets"><button data-t="10">Notebook · 0.01</button><button data-t="260">Try 0.26</button><button data-t="500">Default · 0.50</button></div>
+        <div class="control">
+          <label for="cutoff">Decision threshold</label
+          ><output for="cutoff" id="threshold-text"></output>
+        </div>
+        <input
+          type="range"
+          id="cutoff"
+          min="0"
+          max="1000"
+          step="1"
+          value="260"
+          aria-label="Decision threshold in thousandths"
+        />
+        <div class="presets">
+          <button data-t="10">Notebook · 0.01</button><button data-t="260">Try 0.26</button
+          ><button data-t="500">Default · 0.50</button>
+        </div>
+        <aside id="histNote" class="analysis" aria-live="polite"></aside>
       </article>
       <article class="matrix">
         <h3>Confusion matrix</h3>
         <div class="cells">
           <span>Actual ↓</span><span>Predict stay</span><span>Predict churn</span>
-          <span>Stayed</span><button id="tn"><b></b>Correct</button><button id="fp"><b></b>False alarm</button>
-          <span>Churned</span><button id="fn"><b></b>Missed</button><button id="tp"><b></b>Detected</button>
+          <span>Stayed</span><button id="tn"><b></b>Correct</button
+          ><button id="fp"><b></b>False alarm</button> <span>Churned</span
+          ><button id="fn"><b></b>Missed</button><button id="tp"><b></b>Detected</button>
         </div>
-        <div class="explain" aria-live="polite"></div>
+        <div hidden class="explain"></div>
+        <aside id="matrixNote" class="analysis" aria-live="polite"></aside>
       </article>
     </div>
     <div class="metrics"></div>
-    <div class="takeaway"></div>
+    <div class="takeaway" hidden></div>
     <div class="curves">
-      <article><div class="heading"><h3>ROC curve</h3><span id="auc"></span></div><div class="curve" id="roc"></div><div class="axis">False positive rate →</div></article>
-      <article><div class="heading"><h3>Precision–recall</h3><span id="ap"></span></div><div class="curve" id="pr"></div><div class="axis">Recall →</div></article>
+      <article>
+        <div class="heading">
+          <h3>ROC curve</h3>
+          <span id="auc"></span>
+        </div>
+        <div class="curve" id="roc"></div>
+        <div class="axis">False positive rate →</div>
+        <aside id="rocNote" class="analysis" aria-live="polite"></aside>
+      </article>
+      <article>
+        <div class="heading">
+          <h3>Precision–recall</h3>
+          <span id="ap"></span>
+        </div>
+        <div class="curve" id="pr"></div>
+        <div class="axis">Recall →</div>
+        <aside id="prNote" class="analysis" aria-live="polite"></aside>
+      </article>
     </div>
-    <p class="byline">Click a curve to load its nearest cutoff. Dashed lines show chance and prevalence. The curves use a 0.001 grid. AUC and AP use the original scores.</p>
+    <p class="byline">
+      Click a curve to load its nearest cutoff. Dashed lines show chance and prevalence. The curves
+      use a 0.001 grid. AUC and AP use the original scores.
+    </p>
   </div>
   <div id="features" class="page" hidden>
     <h2>Do churners listen differently?</h2>
-    <p class="byline">Explore the CSV by feature and plan. Each bar shows the share within that outcome group.</p>
+    <p class="byline">
+      Explore the CSV by feature and plan. Each bar shows the share within that outcome group.
+    </p>
     <article>
-      <div class="pick"><label>Feature<select id="feature"></select></label><label>Plan<select id="plan"></select></label></div>
-      <div class="heading"><h3 id="f-title"></h3><span class="key"><span class="stay">Retained</span><span class="leave">Churned</span></span></div>
-      <div class="hist features" id="feature-chart"></div><div class="ticks" id="f-axis"></div>
-      <p class="byline">Select a bin to see its original counts and churn rate. The last bin includes its upper bound.</p>
-      <div id="bin-facts" class="takeaway"></div>
+      <div class="pick">
+        <label>Feature<select id="feature"></select></label
+        ><label>Plan<select id="plan"></select></label>
+      </div>
+      <div class="heading">
+        <h3 id="f-title"></h3>
+        <span class="key"
+          ><span class="stay">Retained</span><span class="leave">Churned</span></span
+        >
+      </div>
+      <div class="hist features" id="feature-chart"></div>
+      <div class="ticks" id="f-axis"></div>
+      <p class="byline">
+        Select a bin to see its original counts and churn rate. The last bin includes its upper
+        bound.
+      </p>
+      <aside id="binNote" class="analysis" aria-live="polite"></aside>
+      <div hidden id="bin-facts" class="takeaway"></div>
     </article>
-    <div class="summary" id="features-summary"></div>
+    <div hidden class="summary" id="features-summary"></div>
   </div>
   <div id="models" class="page" hidden>
     <h2>Does training performance hold up?</h2>
-    <p class="byline">Archived notebook · Five models · 5-fold cross-validation repeated twice · Scores rounded to three decimals</p>
+    <p class="byline">
+      Archived notebook · Five models · 5-fold cross-validation repeated twice · Scores rounded to
+      three decimals
+    </p>
     <article>
-      <div class="heading"><h3>Model comparison</h3><select id="ranking" aria-label="Sort models by metric"></select></div>
-      <div id="pair-key" class="key"><span class="stay">Training AUC</span><span class="leave">Validation AUC</span><span class="chance">Chance 0.50</span></div>
+      <div class="heading">
+        <h3>Model comparison</h3>
+        <select id="ranking" aria-label="Sort models by metric"></select>
+      </div>
+      <div id="pair-key" class="key">
+        <span class="stay">Training AUC</span><span class="leave">Validation AUC</span
+        ><span class="chance">Chance 0.50</span>
+      </div>
       <div id="model-chart"></div>
-      <div id="model-facts" class="takeaway"></div>
+      <aside id="modelNote" class="analysis" aria-live="polite"></aside>
+      <div hidden id="model-facts" class="takeaway"></div>
     </article>
-    <p class="byline">Each bar runs from 0 to 1. Choose a model to inspect the gap between training and validation. Fold SD describes variation across the folds.</p>
+    <p class="byline">
+      Each bar runs from 0 to 1. Choose a model to inspect the gap between training and validation.
+      Fold SD describes variation across the folds.
+    </p>
     <button class="archive-link">Open the original comparison</button>
   </div>
   <div id="notebook" class="page" hidden>
     <h2>Inside the notebook</h2>
-    <p class="byline">Archived notebook · Original figures and Python from spotify_churn_improved.ipynb</p>
+    <p class="byline">
+      Archived notebook · Original figures and Python from spotify_churn_improved.ipynb
+    </p>
     <article>
-      <div class="gallery"><button class="back" aria-label="Previous chart">←</button><select aria-label="Notebook chart" id="figure"></select><button class="forward" aria-label="Next chart">→</button></div>
-      <div class="figure" tabindex="0" aria-label="Notebook figure"><img id="notebook-image" alt=""></div>
-      <div class="caption"><p class="summary" id="figure-note"></p><button class="zoom" aria-pressed="false">Zoom chart</button></div>
-      <details><summary>Show original Python</summary><pre><code></code></pre></details>
+      <div class="gallery">
+        <button class="back" aria-label="Previous chart">←</button
+        ><select aria-label="Notebook chart" id="figure"></select
+        ><button class="forward" aria-label="Next chart">→</button>
+      </div>
+      <div class="figure" tabindex="0" aria-label="Notebook figure">
+        <img id="notebook-image" alt="" />
+      </div>
+      <div class="caption">
+        <p hidden class="summary" id="figure-note"></p>
+        <button class="linked"></button
+        ><button class="zoom" aria-pressed="false">Zoom chart</button>
+      </div>
+      <aside id="figureNote" class="analysis" aria-live="polite"></aside>
+      <details>
+        <summary>Show original Python</summary>
+        <pre><code></code></pre>
+      </details>
     </article>
   </div>
 </section>
