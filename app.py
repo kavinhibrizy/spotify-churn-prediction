@@ -5,7 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from lab.evidence import EvidenceError, load_report
-from lab.views import costs, evidence, leakage
+from lab.views import costs, evidence, explore, leakage
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="Churn Reliability Lab", layout="wide")
@@ -19,7 +19,7 @@ except EvidenceError as error:
     st.stop()
 
 with st.container(key="navigation"):
-    brand, menu, source = st.columns([4, 5, 3], vertical_alignment="center")
+    brand, menu, source = st.columns([4, 6, 3], vertical_alignment="center")
     with brand:
         st.html(
             '<h1 class="brand"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Churn Reliability Lab</h1>'
@@ -27,8 +27,8 @@ with st.container(key="navigation"):
     with menu:
         view = st.segmented_control(
             "Report view",
-            ["Leakage", "Evidence", "Costs"],
-            default="Leakage",
+            ["Explore", "Leakage", "Evidence", "Costs"],
+            default="Explore",
             key="view",
             width="stretch",
             required=True,
@@ -39,7 +39,9 @@ with st.container(key="navigation"):
             f'<a class="source" href="https://github.com/kavinhibrizy/spotify-churn-prediction" target="_blank" rel="noopener noreferrer">{audit["rows"]:,} records <span>GitHub ↗</span></a>'
         )
 
-if view == "Evidence":
+if view == "Explore":
+    explore.render(audit, data, ROOT)
+elif view == "Evidence":
     evidence.render(audit, data, ROOT / "assets")
 elif view == "Costs":
     costs.render(audit)

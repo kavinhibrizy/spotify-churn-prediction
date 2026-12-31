@@ -18,6 +18,8 @@ def content(app):
 
 def test_navigation_and_details(app):
     assert "Do not use this model to target individuals." in content(app)
+    assert app.segmented_control[0].value == "Explore"
+    app.segmented_control[0].set_value("Leakage").run()
     assert app.segmented_control[0].value == "Leakage"
     assert not app.toggle[0].value and not app.get("download_button")
     app.toggle[0].set_value(True).run()

@@ -83,6 +83,17 @@ class TestAudit(unittest.TestCase):
             rtol=0,
         )
 
+    def test_sweep_includes_ties_and_endpoints(self):
+        from leakage_audit import threshold_sweep
+
+        actual = np.array([1, 0, 0, 1, 0])
+        scores = np.array([0, 0.5, 0.5, 0.5, 1])
+        sweep = threshold_sweep(actual, scores)
+        for i in range(1001):
+            flagged = scores >= i / 1000
+            for label, key in enumerate(("fp", "tp")):
+                self.assertEqual(sweep[key][i], np.sum(flagged & (actual == label)))
+
     def test_offline_audit_reproduces_snapshot(self):
         from leakage_audit import audit
 
@@ -91,6 +102,7 @@ class TestAudit(unittest.TestCase):
         for key in (
             "dataset_sha256",
             "schema_version",
+            "threshold_sweep",
             "development_positive",
             "test_positive",
         ):

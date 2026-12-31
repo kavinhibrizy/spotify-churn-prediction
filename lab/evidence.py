@@ -10,6 +10,14 @@ import pandas as pd
 
 from lab.calculations import GROUPS, PROTOCOLS
 
+MEASURES = (
+    "listening_time",
+    "skip_rate",
+    "age",
+    "songs_played_per_day",
+    "ads_listened_per_week",
+)
+
 
 class EvidenceError(ValueError):
     """An actionable reason to suppress the report."""
@@ -19,7 +27,7 @@ def validate(audit, data):
     def fraction(x):
         return type(x) in (int, float) and 0 <= x <= 1
 
-    if audit["schema_version"] != 2:
+    if audit["schema_version"] != 3:
         raise EvidenceError("Unsupported audit schema.")
     for key in (
         "development_positive",
@@ -48,9 +56,23 @@ def validate(audit, data):
         and data.is_churned.sum()
         == audit["test_positive"] + audit["development_positive"]
         and set(data["is_churned"]) == {0, 1}
-        and not data[list(GROUPS.values())].isna().any().any()
+        and not data.isna().any().any()
+        and all(data[col].map(math.isfinite).all() for col in MEASURES)
     ):
         raise ValueError("Sample metadata")
+    for key, n in (
+        ("tp", audit["test_positive"]),
+        ("fp", audit["test_rows"] - audit["test_positive"]),
+    ):
+        values = audit["threshold_sweep"][key]
+        if not (
+            isinstance(values, list)
+            and len(values) == 1001
+            and values[0] == n
+            and all(type(x) is int and 0 <= x <= n for x in values)
+            and values == sorted(values, reverse=True)
+        ):
+            raise ValueError("Threshold sweep")
     for key in PROTOCOLS:
         result = audit["development_cv"][key]
         scores = result["folds"]
@@ -99,7 +121,9 @@ def load_report(root):
         audit = json.loads((root / "audit_results.json").read_text(encoding="utf-8"))
         if hashlib.sha256(raw).hexdigest() != audit["dataset_sha256"]:
             raise EvidenceError("The saved audit is stale for this CSV.")
-        data = pd.read_csv(io.BytesIO(raw), usecols=[*GROUPS.values(), "is_churned"])
+        data = pd.read_csv(
+            io.BytesIO(raw), usecols=[*GROUPS.values(), *MEASURES, "is_churned"]
+        )
         validate(audit, data)
         return audit, data
     except EvidenceError:

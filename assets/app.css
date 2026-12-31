@@ -71,7 +71,7 @@
 .mean {height:3px;background:currentColor;left:50%;width:96%;pointer-events:none;}
 .mean b {position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:17px;line-height:1.15;padding:0 4px;background:#101010;}
 .tip {position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);width:224px;
-  background:var(--ink);color:white;text-align:left;padding:8px 12px;border-radius:5px;visibility:hidden;pointer-events:none;}
+  background:var(--ink);color:#101010;text-align:left;padding:8px 12px;border-radius:5px;visibility:hidden;pointer-events:none;}
 :is(.fold,.point):is(:hover,:focus) {z-index:10;}
 :is(.fold,.point):is(:hover,:focus) .tip {visibility:visible;}
 .protocol:nth-last-child(3) .tip {left:0;transform:none;}
@@ -174,3 +174,8 @@
 }
 .live-cost {display:flex;align-items:center;justify-content:space-between;background:#1c1c1c;padding:16px;border-radius:12px;gap:12px;font-size:14px;}
 .live-cost strong {font-size:18px;color:var(--accent);white-space:nowrap;font-weight:600;}
+.st-key-view [role="radiogroup"] {max-width:448px;}
+@media(max-width:639px){
+  .st-key-view button {padding:0 4px!important;}
+  .st-key-view button p {font-size:14px;}
+}

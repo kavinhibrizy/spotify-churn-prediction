@@ -40,6 +40,9 @@ def test_missing_and_malformed(files):
     "change",
     [
         lambda a: a.update(schema_version=1),
+        lambda a: a["threshold_sweep"]["tp"].pop(),
+        lambda a: a["threshold_sweep"]["fp"].insert(300, 9000),
+        lambda a: a["threshold_sweep"]["tp"].reverse(),
         lambda a: a["development_cv"]["in_fold"]["folds"].pop(),
         lambda a: a["development_cv"]["before_cv"]["validation"][1].update(rows=1280),
         lambda a: a["holdout"].update(brier=float("nan")),
@@ -55,3 +58,40 @@ def test_inconsistent(files, change):
     path.write_text(json.dumps(audit))
     with pytest.raises(EvidenceError):
         load_report(root)
+
+
+def test_feature_counts_match_csv_for_every_plan_and_class():
+    from lab.views.explore import feature_bins
+
+    _, frame = load_report(ROOT)
+    result = feature_bins(frame)
+    assert len(result) == 5
+    for feature in result.values():
+        assert len(feature["bounds"]) == 17
+        for name, counts in feature["counts"].items():
+            rows = (
+                frame
+                if name == "All listeners"
+                else frame[frame.subscription_type == name]
+            )
+            for flag, bins in enumerate(counts):
+                assert len(bins) == 16
+                assert sum(bins) == (rows.is_churned == flag).sum()
+
+
+def test_archived_figures_and_source_match_notebook():
+    from lab.views.explore import FIGURES, notebook_outputs
+
+    path = ROOT / "spotify_churn_improved.ipynb"
+    cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
+    figures, models = notebook_outputs(path)
+    assert len(figures) == 12 and len(models) == 5
+    for index, record in zip(FIGURES, figures, strict=True):
+        cell = cells[index]
+        assert record["code"] == "".join(cell["source"])
+        matches = [
+            entry["data"]["image/png"]
+            for entry in cell["outputs"]
+            if "image/png" in entry.get("data", {})
+        ]
+        assert record["image"] == "".join("".join(matches[0]).split())

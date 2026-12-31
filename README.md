@@ -17,11 +17,27 @@ python -m pip install -r requirements-app.txt
 python -m streamlit run app.py
 ```
 
+- **Explore** starts with a question. Can a model reach 74% accuracy and still miss every churner? Drag the score cutoff, select a cell of the confusion matrix or click a point on the ROC or precision–recall curve. Try **Default · 0.50**, **Try 0.26** and **Notebook · 0.01**. The metrics and counts change together.
+  - **Features** compares five numeric distributions by subscription plan. Choose any bin for exact counts and the churn rate within that bin. Each bar uses its own outcome group as the denominator. Edges stay fixed across plans.
+  - **Models** compares five archived estimators across six metrics. Select a row to inspect training and validation AUC and the fold standard deviation. The results come from the saved table for two repeats of five-fold cross-validation.
+  - **Notebook** opens twelve original charts with the Python that produced each figure. Use the chart picker or arrows, zoom the image and expand the code. The app reads saved outputs without executing notebook cells.
 - **Leakage** lets you load a protocol from the track list, drag the records horizontally or press **Play folds** to step through the five saved scores. The playback is visual and silent. Focus the record stack and use the arrow keys or Home to return to the mean. The invalid protocol uses a different population, so changing tracks resets the fold selection. Hover over a marker or use Tab to inspect it. Turn on **Show fold details** to see validation counts, means, population standard deviations and a full-precision CSV.
 - **Evidence** compares a logistic regression with three baselines. Switch the interval chart between ROC-AUC and improvements in average precision or Brier loss. Group by Plan, Market or Device and filter a second dimension. Download the selected breakdown, including its filter and data hash. The holdout estimates stay fixed.
 - **Costs** compares three hypothetical contact policies. Try equal costs, costly misses or costly outreach. Edit prevalence, coverage and error costs, then use **Reset assumptions** to restore the defaults. Choices persist across views within a session.
 
-The dashboard reads the CSV and schema v2 audit. It verifies the SHA-256 digest after normalizing CRLF to LF and checks the recorded counts and metrics. Missing, inconsistent or stale evidence stops the report. Model fitting, resampling and bootstrapping run only in the offline audit. The app never loads the serialized model.
+The dashboard reads the CSV, the schema v3 audit and archived notebook outputs. It verifies the SHA-256 digest after normalizing CRLF to LF and checks the recorded counts and metrics. Missing, inconsistent or stale evidence stops the report. Model fitting, resampling and bootstrapping run only in the offline audit. The app never loads the serialized model.
+
+## Replay the decision threshold
+
+The offline audit calculates aggregate true and false positives at 1,001 cutoffs from 0 to 1. A score equal to the cutoff counts as positive. The histogram is zoomed to the range containing the predictions. The slider spans the full interval. Selecting a matrix cell highlights the matching counts, including the part of a bin split by the cutoff. The curve traces use that same grid. AUC and average precision use unrounded scores.
+
+| Cutoff | Detected | False alarms | Missed | Correctly retained | Accuracy | Recall |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.010 | 414 | 1,186 | 0 | 0 | 25.9% | 100% |
+| 0.260 | 195 | 544 | 219 | 642 | 52.3% | 47.1% |
+| 0.500 | 0 | 0 | 414 | 1,186 | 74.1% | 0% |
+
+At 0.500 precision is undefined because there are no positive predictions. The app shows a dash. The notebook used a zero-division fallback of zero. These cutoffs illustrate the trade-off on a reused sample. Evaluating a selected policy requires new observations.
 
 ## How the split changes the evaluation
 
@@ -83,6 +99,7 @@ On Linux systems that need browser libraries, use `python -m playwright install 
 | `leakage_audit.py`, `audit_results.json` | Offline experiment and versioned evidence |
 | `spotify_churn_dataset.csv` | Source data |
 | `.streamlit/config.toml`, `assets/app.css` | Theme and responsive layout |
+| `assets/explore.html`, `assets/explore.css`, `assets/explore.js` | Linked threshold charts, feature distributions, model comparison and notebook gallery |
 | `assets/deck.html`, `assets/deck.css`, `assets/deck.js` | Streamlit v2 player with draggable records and keyboard controls |
 | `tests/` | Calculation, integrity, Streamlit and browser checks |
 

@@ -103,6 +103,19 @@ def bootstrap_intervals(actual, probabilities, prior):
     )
 
 
+def threshold_sweep(actual, probability):
+    """Aggregate TP and FP for each cutoff in [0,1], retaining no row-level scores."""
+    thresholds = np.arange(1001) / 1000
+
+    def counts(label):
+        ordered = np.sort(probability[actual == label])
+        return (
+            len(ordered) - np.searchsorted(ordered, thresholds, side="left")
+        ).tolist()
+
+    return {"tp": counts(1), "fp": counts(0)}
+
+
 def audit(data_path=ROOT / "spotify_churn_dataset.csv"):
     df = pd.read_csv(data_path)
     X = df.drop(columns=["user_id", "is_churned"])
@@ -154,7 +167,8 @@ def audit(data_path=ROOT / "spotify_churn_dataset.csv"):
     prob = lr.predict_proba(X_test)[:, 1]
     actual = y_test.to_numpy()
     return {
-        "schema_version": 2,
+        "schema_version": 3,
+        "threshold_sweep": threshold_sweep(actual, prob),
         "development_positive": int(y_train.sum()),
         "dataset_sha256": hashlib.sha256(
             Path(data_path).read_bytes().replace(b"\r\n", b"\n")
