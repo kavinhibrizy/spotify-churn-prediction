@@ -1,8 +1,7 @@
 """Shared, responsive report elements. Only pass static markup or escaped text."""
 
+import base64
 from html import escape
-
-import streamlit as st
 
 
 def table(label, headers, rows):
@@ -15,18 +14,12 @@ def table(label, headers, rows):
             for name, value in zip(headers, row, strict=True)
         )
         body.append(f"<tr>{cells}</tr>")
-    st.html(
+    return (
         f'<table class="results" aria-label="{escape(label)}"><thead><tr>{head}</tr></thead>'
         f"<tbody>{''.join(body)}</tbody></table>"
     )
 
 
 def download(data, title, filename):
-    st.download_button(
-        title,
-        data.to_csv(index=False),
-        file_name=filename,
-        key=filename.removesuffix(".csv"),
-        mime="text/csv",
-        on_click="ignore",
-    )
+    encoded = base64.b64encode(data.to_csv(index=False).encode()).decode("ascii")
+    return f'<a class="save" download="{escape(filename)}" href="data:text/csv;base64,{encoded}">{escape(title)}</a>'

@@ -4,6 +4,12 @@
 
 The data contains ten potential predictors, an identifier and a churn label. The source, observation dates and label definition are unverified. The full sample has 2,071 churners (25.8875%). No individual predictions or recommendations appear in the app.
 
+## Three questions to try
+
+1. **Can a model miss every churner and still score 74% accuracy?** In Explore, choose **Default · 0.50**, then **Try 0.26**. Select **False alarm** to highlight the retained listeners who cross the cutoff.
+2. **Where did the high score come from?** Select the Leakage chart on Overview. Compare the invalid before-CV result with training-only sampling. Pick any fold to see which observations were scored.
+3. **What changes when a group is selected?** In Evidence, break down by Market, filter to Premium and choose a market. **Open in Cohorts** carries both filters over. The holdout estimates stay fixed.
+
 ## Run the interactive report
 
 Use Python 3.12 from the repository root. The saved audit is ready to inspect. The dark interface uses a locally bundled [DM Sans](static/DM-Sans-LICENSE.txt) font and a 3D record player rendered in Canvas. Each disc represents one validation fold.
@@ -17,13 +23,19 @@ python -m pip install -r requirements-app.txt
 python -m streamlit run app.py
 ```
 
+- **Overview** opens with three clickable charts. Open the model evidence, inspect the invalid split or compare illustrative costs. The policy chart follows changes to the assumptions. Reset here restores all views.
 - **Explore** starts with a question. Can a model reach 74% accuracy and still miss every churner? Drag the score cutoff, select a cell of the confusion matrix or click a point on the ROC or precision–recall curve. Try **Default · 0.50**, **Try 0.26** and **Notebook · 0.01**. The metrics and counts change together.
   - **Features** compares five numeric distributions by subscription plan. Choose any bin for exact counts and the churn rate within that bin. Each bar uses its own outcome group as the denominator. Edges stay fixed across plans.
   - **Models** compares five archived estimators across six metrics. Select a row to inspect training and validation AUC and the fold standard deviation. The results come from the saved table for two repeats of five-fold cross-validation.
   - **Notebook** opens twelve original charts with the Python that produced each figure. Use the chart picker or arrows, zoom the image and expand the code. The app reads saved outputs without executing notebook cells.
-- **Leakage** lets you load a protocol from the track list, drag the records horizontally or press **Play folds** to step through the five saved scores. The playback is visual and silent. Focus the record stack and use the arrow keys or Home to return to the mean. The invalid protocol uses a different population, so changing tracks resets the fold selection. Hover over a marker or use Tab to inspect it. Turn on **Show fold details** to see validation counts, means, population standard deviations and a full-precision CSV.
+- **Leakage** lets you load a protocol from the track list, drag the records horizontally or press **Play folds** to step through the five saved scores. The playback is visual and silent. Focus the record stack and use the arrow keys or Home to return to the mean. The invalid protocol uses a different population, so changing tracks resets the fold selection. Hover over a marker or use Tab to inspect it. Expand **Show fold details** to see validation counts, means, population standard deviations and a full-precision CSV.
 - **Evidence** compares a logistic regression with three baselines. Switch the interval chart between ROC-AUC and improvements in average precision or Brier loss. Group by Plan, Market or Device and filter a second dimension. Download the selected breakdown, including its filter and data hash. The holdout estimates stay fixed.
 - **Costs** compares three hypothetical contact policies. Try equal costs, costly misses or costly outreach. Edit prevalence, coverage and error costs, then use **Reset assumptions** to restore the defaults. Choices persist across views within a session.
+- **Cohorts** shows churn rates by plan, market or device with Wilson intervals. Choose a bar or a market × plan cell, combine the category buttons and adjust age or skip rate. Download the selected rows as CSV. The chart keeps alternatives visible on the dimension being compared. The matrix applies device, age and skip filters so you can switch markets and plans directly.
+
+Streamlit validates the inputs and builds a shared v2 component. The six views update in the browser. Tab changes preserve selections until reset or reload. Use Tab to focus charts, arrow keys to change thresholds and coverage, and Enter or Space to select a fold or group.
+
+**Data scope.** The cohort explorer sends six columns from the public CSV to the browser for local filtering and download. These are country, subscription type, device type, age, skip rate and observed churn. It excludes user IDs and individual prediction scores. Keep this deployment limited to public demonstration data.
 
 The dashboard reads the CSV, the schema v3 audit and archived notebook outputs. It verifies the SHA-256 digest after normalizing CRLF to LF and checks the recorded counts and metrics. Missing, inconsistent or stale evidence stops the report. Model fitting, resampling and bootstrapping run only in the offline audit. The app never loads the serialized model.
 
@@ -94,13 +106,14 @@ On Linux systems that need browser libraries, use `python -m playwright install 
 
 | Path | Purpose |
 |---|---|
-| `app.py`, `lab/views/` | Navigation, responsive charts and report views |
+| `app.py`, `lab/dashboard.py`, `lab/views/` | Streamlit entry point, component data and view generation |
+| `assets/study.html`, `assets/study.js`, `assets/cohorts.js` | Navigation, linked charts, cohort filtering and exports |
 | `lab/evidence.py`, `lab/calculations.py` | Data validation, interval and policy calculations, exports |
 | `leakage_audit.py`, `audit_results.json` | Offline experiment and versioned evidence |
 | `spotify_churn_dataset.csv` | Source data |
 | `.streamlit/config.toml`, `assets/app.css` | Theme and responsive layout |
 | `assets/explore.html`, `assets/explore.css`, `assets/explore.js` | Linked threshold charts, feature distributions, model comparison and notebook gallery |
-| `assets/deck.html`, `assets/deck.css`, `assets/deck.js` | Streamlit v2 player with draggable records and keyboard controls |
+| `assets/deck.html`, `assets/deck.css`, `assets/deck.js` | Validation player with draggable records and keyboard controls |
 | `tests/` | Calculation, integrity, Streamlit and browser checks |
 
 ## Archived notebook evidence

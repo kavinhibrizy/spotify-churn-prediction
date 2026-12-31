@@ -3,18 +3,9 @@
 import base64
 import json
 import re
-from pathlib import Path
 
 import numpy as np
-import streamlit as st
 
-ASSETS = Path(__file__).resolve().parents[2] / "assets"
-explorer = st.components.v2.component(
-    "science_explorer",
-    html=(ASSETS / "explore.html").read_text(encoding="utf-8"),
-    css=(ASSETS / "explore.css").read_text(encoding="utf-8"),
-    js=(ASSETS / "explore.js").read_text(encoding="utf-8"),
-)
 FIGURES = {
     37: (
         "Learning curve",
@@ -150,17 +141,3 @@ def payload(audit, data, root):
         "models": models,
         "figures": figures,
     }
-
-
-def render(audit, data, root):
-    try:
-        pack = payload(audit, data, root)
-    except (OSError, ValueError, TypeError, IndexError, KeyError, StopIteration):
-        st.error(
-            "Unable to read the saved figures or model table. Restore the archived notebook and verify the CSV."
-        )
-        return
-    explorer(data=pack, key="science")
-    st.html(
-        '<div class="verdict"><strong>Do not use this model to target individuals.</strong> The holdout was used in earlier work. Threshold exploration on these same rows is descriptive.</div>'
-    )

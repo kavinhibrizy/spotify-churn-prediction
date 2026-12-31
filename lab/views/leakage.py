@@ -1,19 +1,10 @@
 """Interactive protocol player and fold-level audit evidence."""
 
-from pathlib import Path
-
-import streamlit as st
+from html import escape
 
 from lab.calculations import PROTOCOLS, fold_results
 from lab.views import download, table
 
-ASSETS = Path(__file__).resolve().parents[2] / "assets"
-player = st.components.v2.component(
-    "protocol_player",
-    html=(ASSETS / "deck.html").read_text(encoding="utf-8"),
-    css=(ASSETS / "deck.css").read_text(encoding="utf-8"),
-    js=(ASSETS / "deck.js").read_text(encoding="utf-8"),
-)
 TRACKS = {
     "no_resampling": (
         "Original data",
@@ -59,13 +50,13 @@ def chart(cv):
               </div>
               <div class="protocol-name">{name} <strong>{validity}</strong></div>
             </div>""")
-    st.html(f"""
+    return f"""
     <div class="leakage-chart" role="group" aria-label="Validation AUC by protocol">
       <h3>Validation AUC by protocol</h3>
       <div class="legend"><span>ROC-AUC</span><span class="mean-key">Mean</span>
       <span class="dash-key">No ranking skill</span></div>
       <div class="plot">{grid}{"".join(columns)}</div>
-    </div>""")
+    </div>"""
 
 
 def render(audit):
@@ -80,60 +71,37 @@ def render(audit):
         }
         for key, (name, validity) in PROTOCOLS.items()
     ]
-    player(data={"tracks": tracks, "digest": audit["dataset_sha256"]}, key="player")
-    st.html(
-        f'<div class="verdict"><strong>Do not use this model to target individuals.</strong> '
-        f"The invalid AUC of {cv['before_cv']['mean']:.3f} comes from splitting after synthetic sampling.</div>"
+    details = ""
+    rows = fold_results(audit)
+    details += table(
+        "Validation folds",
+        ["Protocol", "Validity", "Fold", "ROC-AUC", "Validation rows", "Positives"],
+        [
+            (
+                r.protocol,
+                r.validity,
+                r.fold,
+                f"{r.roc_auc:.6f}",
+                f"{r.validation_rows:,}",
+                r.positives,
+            )
+            for r in rows.itertuples()
+        ],
     )
-    plot, order = st.columns([8, 4], gap="medium")
-    with plot:
-        chart(cv)
-        st.caption(
-            f"Random forest · {audit['development_rows']:,} development rows. Each marker shows one fold. Hover or focus for exact counts."
-        )
-    with order:
-        st.html("""
-        <div class="order">
-          <h3>Split order</h3>
-          <strong class="valid">Valid · Inside fold</strong>
-          <ol><li>Split into folds.</li><li>Fit preprocessing on training rows.</li>
-          <li>Interpolate training rows only.</li><li>Score original validation rows.</li></ol>
-          <strong class="invalid">Invalid · Before CV</strong>
-          <ol><li>Fit preprocessing on all development rows.</li><li>Interpolate across that entire set.</li>
-          <li>Split into folds.</li><li>Score balanced folds with synthetic rows.</li></ol>
-        </div>""")
-    st.html(
-        '<div class="note">The invalid protocol also changes the validation population. Its folds cannot be paired with the valid folds.</div>'
+    details += download(rows, "Download fold results (CSV)", "leakage_folds.csv")
+    details += table(
+        "Protocol summaries",
+        ["Protocol", "Validity", "Mean ROC-AUC", "Fold SD"],
+        [
+            (name, validity, f"{cv[key]['mean']:.4f}", f"{cv[key]['std']:.4f}")
+            for key, (name, validity) in PROTOCOLS.items()
+        ],
     )
-    if st.toggle("Show fold details", key="details", persist_state="session"):
-        rows = fold_results(audit)
-        table(
-            "Validation folds",
-            ["Protocol", "Validity", "Fold", "ROC-AUC", "Validation rows", "Positives"],
-            [
-                (
-                    r.protocol,
-                    r.validity,
-                    r.fold,
-                    f"{r.roc_auc:.6f}",
-                    f"{r.validation_rows:,}",
-                    r.positives,
-                )
-                for r in rows.itertuples()
-            ],
-        )
-        download(rows, "Download fold results (CSV)", "leakage_folds.csv")
-        table(
-            "Protocol summaries",
-            ["Protocol", "Validity", "Mean ROC-AUC", "Fold SD"],
-            [
-                (name, validity, f"{cv[key]['mean']:.4f}", f"{cv[key]['std']:.4f}")
-                for key, (name, validity) in PROTOCOLS.items()
-            ],
-        )
-        st.caption(
-            f"Fold SD measures spread across all five folds (ddof = 0). Seed {audit['seed']} · {audit['forest_trees']} trees. "
-            "The archived notebook cites a historical invalid AUC near 0.82. This audit is a separate experiment."
-        )
-        st.json(audit["versions"])
-        st.code("python leakage_audit.py", language="bash")
+    versions = ", ".join(f"{k} {v}" for k, v in audit["versions"].items())
+    details += f'<p class="legend">Fold SD uses all five folds (ddof = 0). Seed {audit["seed"]} · {audit["forest_trees"]} trees · {escape(versions)}</p>'
+    details += '<p class="legend">The earlier invalid AUC near 0.82 came from a separate experiment. Reproduce this audit with <code>python leakage_audit.py</code>.</p>'
+    return {
+        "folds": details,
+        "chart": chart(cv),
+        "deck": {"tracks": tracks, "digest": audit["dataset_sha256"]},
+    }
