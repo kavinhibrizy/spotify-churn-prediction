@@ -6,6 +6,7 @@
     </h1>
     <nav aria-label="Study">
       <button data-id="home" aria-pressed="true">Overview</button
+      ><button data-id="predict" aria-pressed="false">Predict</button
       ><button data-id="science" aria-pressed="false">Explore</button
       ><button data-id="leak" aria-pressed="false">Leakage</button
       ><button data-id="evidence" aria-pressed="false">Evidence</button
@@ -49,6 +50,79 @@
         </div>
       </div>
     </section>
+    <section hidden id="predict">
+      <div class="sectiontitle">
+        <h2>Simulate churn</h2>
+        <button class="undo" id="resetPrediction">Reset</button>
+      </div>
+      <div class="predictControls">
+        <div class="flex" id="pickModel" role="group" aria-label="Model"></div>
+        <div class="predictFilter">
+          <label>Group by<select id="predictDimension"></select></label
+          ><label>Segment<select id="segment"></select></label>
+        </div>
+      </div>
+      <div class="duet">
+        <div class="pane">
+          <div class="readout">
+            <div><span id="populationLabel"></span><strong id="expectedCount"></strong></div>
+            <div class="hint" id="otherCount"></div>
+          </div>
+          <div id="mixCompare" aria-label="Expected churn by method"></div>
+          <div class="knobs">
+            <label for="size"
+              >Simulated listeners <output id="sizeValue"></output
+              ><input type="range" id="size" min="100" max="10000" step="100" value="1000"
+            /></label>
+            <label for="share"
+              ><span id="selectedLabel"></span><output id="shareValue"></output
+              ><input type="range" id="share" min="0" max="100" step="1" value="100"
+            /></label>
+          </div>
+          <div class="hint" id="mixDescription"></div>
+        </div>
+        <aside class="analysis" id="scenarioNote" aria-live="polite"></aside>
+      </div>
+      <div class="sectiontitle">
+        <h2>Predicted vs observed</h2>
+      </div>
+      <div class="duet">
+        <div class="pane">
+          <div class="predLegend">
+            <span>━ Predicted</span><span>◆ Observed</span><span>├─┤ Observed 95% interval</span>
+          </div>
+          <div id="predGroups" role="group" aria-label="Select a segment for the simulation"></div>
+          <div class="ticks predTicks">
+            <span>0%</span><span id="predMid"></span><span id="predMax"></span>
+          </div>
+          <p id="sampleNote" class="hint"></p>
+        </div>
+        <aside class="analysis" id="calNote" aria-live="polite"></aside>
+      </div>
+      <div class="flex">
+        <button id="downloadScenario">Download scenario (CSV)</button
+        ><button id="openThreshold">Inspect logistic thresholds →</button>
+      </div>
+      <details>
+        <summary>How these estimates work</summary>
+        <p>
+          Both models use the same training split. Their probabilities are added within each group
+          of the reused holdout. The simulation combines the selected group’s mean probability with
+          the mean for the remaining listeners at their original mix. Changing the headcount scales
+          that estimate.
+        </p>
+        <p>
+          The benchmark assigns the training churn rate to every listener. ROC-AUC describes
+          ranking. Brier loss measures squared probability error, where lower is better. Both
+          metrics refer to the entire holdout. Wilson intervals describe observed proportions only.
+        </p>
+        <p>
+          The data has no verified observation dates or prediction horizon. This is a sample-mix
+          exercise. It cannot measure an intervention effect or support individual outreach.
+        </p>
+      </details>
+    </section>
+
     <section hidden id="science"><div id="exploreHost"></div></section>
     <section hidden id="leak">
       <div class="sectiontitle">

@@ -40,6 +40,13 @@ def test_missing_and_malformed(files):
     "change",
     [
         lambda a: a.update(schema_version=1),
+        lambda a: a["predictions"].update(prior=1),
+        lambda a: a["predictions"]["models"]["Random forest"]["groups"]["Plan"][
+            "Free"
+        ].update(actual=-1),
+        lambda a: a["predictions"]["models"]["Logistic regression"]["total"].update(
+            expected=0
+        ),
         lambda a: a["threshold_sweep"]["tp"].pop(),
         lambda a: a["threshold_sweep"]["fp"].insert(300, 9000),
         lambda a: a["threshold_sweep"]["tp"].reverse(),

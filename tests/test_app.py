@@ -21,7 +21,7 @@ def test_mount_and_navigation():
     assert not app.exception and not app.error and not app.warning
     (component,) = app.get("bidi_component")
     assert component.proto.component_name == "churn_study"
-    for view in ["home", "science", "leak", "evidence", "costs", "cohort"]:
+    for view in ["home", "predict", "science", "leak", "evidence", "costs", "cohort"]:
         assert f'data-id="{view}"' in component.proto.html_content
     assert (
         "Do not use this model to target individuals." in component.proto.html_content

@@ -658,6 +658,11 @@ function mountExplore({ parentElement: root, data }) {
   }
   $(".back").onclick = () => move(-1);
   $(".forward").onclick = () => move(1);
+  controls.openThreshold = () => {
+    selected = null;
+    update(260);
+    show("threshold");
+  };
   controls.defaultPage = () => show("threshold");
   controls.resetExplorer = () => {
     selected = null;

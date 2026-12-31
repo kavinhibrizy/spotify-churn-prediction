@@ -8,7 +8,7 @@ import statistics
 
 import pandas as pd
 
-from lab.calculations import GROUPS, PROTOCOLS
+from lab.calculations import GROUPS, PROTOCOLS, wilson
 
 MEASURES = (
     "listening_time",
@@ -27,7 +27,7 @@ def validate(audit, data):
     def fraction(x):
         return type(x) in (int, float) and 0 <= x <= 1
 
-    if audit["schema_version"] != 3:
+    if audit["schema_version"] != 4:
         raise EvidenceError("Unsupported audit schema.")
     for key in (
         "development_positive",
@@ -113,6 +113,68 @@ def validate(audit, data):
         fraction(h[k]) for k in ("roc_auc", "average_precision", "brier", "prior_brier")
     ) or not (fraction(low) and fraction(high) and low <= high):
         raise ValueError("Holdout metrics")
+
+    validate_predictions(audit)
+
+
+def validate_predictions(audit):
+    """Require complete, internally consistent aggregates before drawing scenarios."""
+    pred = audit["predictions"]
+    prior = audit["development_positive"] / audit["development_rows"]
+    if not math.isclose(pred["prior"], prior):
+        raise ValueError("Training prior")
+    models = pred["models"]
+    if set(models) != {"Logistic regression", "Random forest"}:
+        raise ValueError("Prediction methods")
+    observed = {}
+
+    def check(group):
+        n, y = group["n"], group["actual"]
+        if type(n) is not int or type(y) is not int or not 0 <= y <= n or n == 0:
+            raise ValueError("Prediction counts")
+        if not 0 <= group["expected"] <= n:
+            raise ValueError("Prediction total")
+        lo, hi = group["interval"]
+        expected_lo, expected_hi = wilson(y, n)
+        if not (math.isclose(lo, expected_lo) and math.isclose(hi, expected_hi)):
+            raise ValueError("Observed interval")
+
+    for name, model in models.items():
+        if not all(0 <= model[k] <= 1 for k in ("auc", "brier")):
+            raise ValueError("Model metrics")
+        if name == "Logistic regression" and not (
+            math.isclose(model["auc"], audit["holdout"]["roc_auc"])
+            and math.isclose(model["brier"], audit["holdout"]["brier"])
+        ):
+            raise ValueError("Holdout agreement")
+        total = model["total"]
+        check(total)
+        if (total["n"], total["actual"]) != (
+            audit["test_rows"],
+            audit["test_positive"],
+        ):
+            raise ValueError("Prediction population")
+        groups = model["groups"]
+        if set(groups) != {*GROUPS, "Free · ads/week", "Score bands"}:
+            raise ValueError("Prediction dimensions")
+        for dimension, breakdown in groups.items():
+            target = groups["Plan"]["Free"] if dimension == "Free · ads/week" else total
+            if not isinstance(breakdown, dict) or not breakdown:
+                raise ValueError("Missing groups")
+            for label, row in breakdown.items():
+                check(row)
+                if dimension != "Score bands":
+                    key = dimension, label
+                    counts = row["n"], row["actual"]
+                    if observed.setdefault(key, counts) != counts:
+                        raise ValueError("Group composition")
+            for field in ("n", "actual", "expected"):
+                if not math.isclose(
+                    sum(r[field] for r in breakdown.values()),
+                    target[field],
+                    abs_tol=1e-10,
+                ):
+                    raise ValueError("Inconsistent prediction aggregates")
 
 
 def load_report(root):

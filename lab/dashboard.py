@@ -61,16 +61,20 @@ def report_data(root):
         "evidence": evidence.render(audit, frame),
         "costs": costs.settings(audit),
         "cohort": cohort_records(frame),
+        "predictions": audit["predictions"],
         "panels": {name: panel(name) for name in ("explore", "deck")},
     }
 
 
 # All views share one component instance so chart interactions stay in the
 # browser. Panel functions close over its scoped selectors and callbacks.
-controllers = "\n".join(asset(f"{name}.js") for name in ("explore", "deck", "cohorts"))
+controllers = "\n".join(
+    asset(f"{name}.js") for name in ("explore", "deck", "cohorts", "predict")
+)
+script = asset("study.js").replace("/* PANELS */", controllers)
 study = st.components.v2.component(
     "churn_study",
     html=asset("study.html"),
     css=asset("app.css"),
-    js=asset("study.js").replace("/* PANELS */", controllers),
+    js=script,
 )

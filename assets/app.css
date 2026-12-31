@@ -1327,3 +1327,218 @@ button[aria-pressed="true"]:hover:not(.rate, #scores button, #chm button) {
 .study {
   scroll-margin-top: 3.25rem;
 }
+/* The two rows below keep all seven destinations within thumb reach. */
+@media (max-width: 1210px) {
+  header a {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  nav {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  nav button {
+    grid-column: span 3;
+    padding-inline: 2px;
+  }
+  nav button:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+  #predict .sectiontitle {
+    flex-wrap: wrap;
+  }
+}
+#predict .readout {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+#expectedCount {
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.18;
+  display: block;
+  letter-spacing: -0.04em;
+}
+#populationLabel {
+  font-size: 14px;
+  color: #ccc;
+}
+#otherCount {
+  text-align: right;
+  max-width: 38%;
+}
+#pickModel {
+  gap: 8px;
+}
+#predict .knobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 22px 0 0;
+  font-size: 14px;
+}
+#predict input {
+  margin: 0;
+}
+#mixCompare button,
+#predGroups button {
+  display: grid;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  color: var(--ink);
+  border-radius: 12px;
+  grid-template-columns: 155px 1fr 64px;
+  border: 1px solid transparent;
+  background: #222;
+  padding: 10px 12px;
+  margin: 4px 0;
+  cursor: pointer;
+}
+#mixCompare button[aria-pressed="true"],
+#predGroups button[aria-pressed="true"] {
+  border-color: white;
+  background: #303030 !important;
+  color: white;
+}
+#mixCompare i,
+#predGroups i {
+  height: 12px;
+  position: relative;
+  background: #414141;
+  border-radius: 6px;
+}
+#mixCompare i b,
+#predGroups i b {
+  display: block;
+  background: var(--accent);
+  border-radius: 6px;
+  height: 100%;
+}
+#mixCompare button:last-child i b {
+  background: repeating-linear-gradient(120deg, #a3adff 0px 6px, #727fc8 6px 9px);
+}
+#mixCompare em,
+#predGroups em {
+  text-align: right;
+  font-style: normal;
+}
+#predGroups i u {
+  position: absolute;
+  top: 5px;
+  height: 2px;
+  background: white;
+  box-shadow: 0 0 0 1px #101010;
+}
+#predGroups i u:before,
+#predGroups i u:after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  height: 12px;
+  border-left: 2px solid #fff;
+  box-shadow: 0 0 0 1px #101010;
+}
+#predGroups i u:after {
+  right: 0;
+}
+#predGroups i s {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #101010;
+  background: #fff;
+  transform: translate(-50%, -50%) rotate(45deg);
+  top: 50%;
+}
+.predLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: #ddd;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.predLegend span:first-child {
+  color: var(--accent);
+}
+.predTicks {
+  margin-inline: 180px 88px;
+}
+#predict select {
+  margin-left: 6px;
+}
+@media (max-width: 720px) {
+  #predict .knobs {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #mixCompare button,
+  #predGroups button {
+    grid-template-columns: minmax(0, 1fr) 60px;
+    gap: 8px;
+    padding: 10px;
+  }
+  #mixCompare i,
+  #predGroups i {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .predTicks {
+    margin: 0 10px;
+  }
+  #pickModel button {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+.predictControls,
+.predictFilter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.predictFilter label {
+  font-size: 14px;
+  color: #ccc;
+}
+#predict .predictFilter select {
+  font-size: 14px;
+  color: #fff;
+}
+@media (max-width: 720px) {
+  #pickModel {
+    margin: 0;
+  }
+  .predictFilter {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  #predict .predictFilter select {
+    display: block;
+    margin: 4px 0;
+    width: 100%;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .predictFilter label {
+    min-width: 0;
+  }
+  #predict .readout {
+    display: block;
+  }
+  #otherCount {
+    margin: 2px 0 0;
+    max-width: none;
+    text-align: left;
+  }
+  #expectedCount {
+    font-size: 25px;
+  }
+}

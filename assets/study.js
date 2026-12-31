@@ -419,7 +419,8 @@ export default function mountStudy({ parentElement, data }) {
   resize.observe(surface);
   calculate();
   $("#resetAll").onclick = () => {
-    for (const id of ["resetLeak", "resetEvidence", "reset", "chr"]) $("#" + id).click();
+    for (const id of ["resetLeak", "resetEvidence", "reset", "chr", "resetPrediction"])
+      $("#" + id).click();
     controls.resetExplorer();
     controls.defaultPage();
     go("home");
@@ -432,6 +433,7 @@ export default function mountStudy({ parentElement, data }) {
     return shadow;
   }
   mountCohorts(data.cohort);
+  mountPrediction(data.predictions);
   mountExplore({ parentElement: panel("#explore"), data: data.explore });
   const disposeDeck = mountDeck({ parentElement: panel("#deck"), data: data.leakage.deck });
   return () => {
