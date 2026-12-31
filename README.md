@@ -6,7 +6,7 @@ The data contains ten potential predictors, an identifier and a churn label. The
 
 ## Run the interactive report
 
-Use Python 3.12 from the repository root. The saved audit is ready to inspect.
+Use Python 3.12 from the repository root. The saved audit is ready to inspect. The dark interface uses a locally bundled [DM Sans](static/DM-Sans-LICENSE.txt) font and a 3D record player rendered in Canvas. Each disc represents one validation fold.
 
 ```bash
 python -m venv .venv
@@ -17,9 +17,9 @@ python -m pip install -r requirements-app.txt
 python -m streamlit run app.py
 ```
 
-- **Leakage** shows five fold scores per protocol. Hover over a marker or use Tab to inspect it. Turn on **Show fold details** to see validation counts, means, population standard deviations and a full-precision CSV.
-- **Evidence** compares a logistic regression with three baselines. Switch between Plan, Market and Device to explore descriptive rates and download that breakdown. The holdout estimates stay fixed.
-- **Costs** compares three hypothetical contact policies. Edit prevalence, coverage and error costs, then use **Reset assumptions** to restore the defaults. Choices persist across views within a session.
+- **Leakage** lets you load a protocol from the track list, drag the records horizontally or press **Play folds** to step through the five saved scores. The playback is visual and silent. Focus the record stack and use the arrow keys or Home to return to the mean. The invalid protocol uses a different population, so changing tracks resets the fold selection. Hover over a marker or use Tab to inspect it. Turn on **Show fold details** to see validation counts, means, population standard deviations and a full-precision CSV.
+- **Evidence** compares a logistic regression with three baselines. Switch the interval chart between ROC-AUC and improvements in average precision or Brier loss. Group by Plan, Market or Device and filter a second dimension. Download the selected breakdown, including its filter and data hash. The holdout estimates stay fixed.
+- **Costs** compares three hypothetical contact policies. Try equal costs, costly misses or costly outreach. Edit prevalence, coverage and error costs, then use **Reset assumptions** to restore the defaults. Choices persist across views within a session.
 
 The dashboard reads the CSV and schema v2 audit. It verifies the SHA-256 digest after normalizing CRLF to LF and checks the recorded counts and metrics. Missing, inconsistent or stale evidence stops the report. Model fitting, resampling and bootstrapping run only in the offline audit. The app never loads the serialized model.
 
@@ -51,7 +51,7 @@ Positive differences favor the model. For ROC-AUC the baseline is chance. For av
 
 The 95% ROC-AUC interval is **[0.467, 0.530]**. All intervals use the same 1,000 test-row bootstrap draws (seed 42, percentile method) for one fitted model. They exclude uncertainty from model fitting and future populations.
 
-The group charts use 95% Wilson intervals over the full CSV. A group gets a small-sample flag for fewer than 100 rows, 10 churners or 10 non-churners. These comparisons are descriptive. Group differences cannot establish causality.
+The group charts use 95% Wilson intervals over the selected rows with a fixed full-CSV reference line. A group gets a small-sample flag for fewer than 100 rows, 10 churners or 10 non-churners. These comparisons are descriptive. Group differences cannot establish causality.
 
 ## Hypothetical costs
 
@@ -83,6 +83,7 @@ On Linux systems that need browser libraries, use `python -m playwright install 
 | `leakage_audit.py`, `audit_results.json` | Offline experiment and versioned evidence |
 | `spotify_churn_dataset.csv` | Source data |
 | `.streamlit/config.toml`, `assets/app.css` | Theme and responsive layout |
+| `assets/deck.html`, `assets/deck.css`, `assets/deck.js` | Streamlit v2 player with draggable records and keyboard controls |
 | `tests/` | Calculation, integrity, Streamlit and browser checks |
 
 ## Archived notebook evidence

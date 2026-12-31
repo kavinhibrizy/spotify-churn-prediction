@@ -1,0 +1,30 @@
+<section class="studio" aria-label="Interactive validation player">
+  <div class="deck">
+    <div class="art">
+      <canvas tabindex="0" role="slider" aria-label="Fold selector. Drag horizontally or use arrow keys" aria-valuemin="0" aria-valuemax="5"></canvas>
+      <div class="gesture"><svg viewBox="0 0 24 24"><path d="M8 8 4 12l4 4m8-8 4 4-4 4M4 12h16"/></svg> Drag the records</div>
+    </div>
+    <div class="now">
+      <div class="eyeline"><span>Random forest</span><span class="status"></span></div>
+      <h2 class="track-title"></h2>
+      <p class="story"></p>
+      <div class="reading" aria-live="polite" aria-atomic="true">
+        <strong class="value"></strong><span class="unit"></span>
+        <span class="counts"></span>
+      </div>
+      <div class="transport">
+        <button type="button" class="play">
+          <svg viewBox="0 0 24 24" class="start"><path d="M6 3 21 12 6 21Z"/></svg>
+          <svg viewBox="0 0 24 24" class="pause"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+          <span>Play folds</span>
+        </button>
+        <button type="button" class="prev" aria-label="Previous fold"><svg viewBox="0 0 24 24"><path d="M4 4h3v16H4zM20 4v16L7 12Z"/></svg></button>
+        <div class="steps" role="group" aria-label="Choose a fold"></div>
+        <button type="button" class="next" aria-label="Next fold"><svg viewBox="0 0 24 24"><path d="M17 4h3v16h-3zM4 4l13 8L4 20Z"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="section-head"><h3>Compare protocols</h3><span>Select a row to load its folds</span></div>
+  <div class="queue-label row"><span>#</span><span>Resampling</span><span class="scale">0<span>Chance · 0.5</span>1</span><span>Mean AUC</span></div>
+  <div class="queue" role="group" aria-label="Validation protocol"></div>
+</section>

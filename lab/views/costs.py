@@ -36,8 +36,27 @@ def cost_chart(costs, coverage):
     </div>""")
 
 
+PRESETS = {
+    "Equal costs": (1.0, 1.0),
+    "Costly misses": (8.0, 1.0),
+    "Costly outreach": (1.0, 8.0),
+}
+
+
+def set_costs():
+    chosen = st.session_state.pop("cost_preset", None)
+    if chosen in PRESETS:
+        st.session_state.missed, st.session_state.wasted = PRESETS[chosen]
+
+
 def render(audit):
     st.html("<h2>Compare hypothetical contact policies</h2>")
+    st.pills(
+        "Try an error-cost scenario",
+        list(PRESETS),
+        key="cost_preset",
+        on_change=set_costs,
+    )
     controls, results = st.columns([4, 8], gap="medium")
     defaults = {
         "prevalence": audit["test_prevalence"],
@@ -46,7 +65,7 @@ def render(audit):
         "wasted": 1.0,
     }
     with controls:
-        st.html("<h3>Assumptions</h3>")
+        live = st.empty()
         p = st.number_input(
             "Churn prevalence",
             0.0,
@@ -91,6 +110,9 @@ def render(audit):
             "Assumes correct contacts cost nothing and contact does not change churn. This is not campaign advice."
         )
         costs, winners = policy_summary(p, coverage / 100, missed, wasted)
+        live.html(
+            f'<div class="live-cost"><span>Random contact · {coverage}%</span><strong>{costs["Random contact"]:.3f} / user</strong></div>'
+        )
         table(
             "Expected costs",
             ["Policy", "Cost units per user"],

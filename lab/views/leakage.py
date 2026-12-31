@@ -1,9 +1,33 @@
-"""Fold-level evidence and split protocols."""
+"""Interactive protocol player and fold-level audit evidence."""
+
+from pathlib import Path
 
 import streamlit as st
 
 from lab.calculations import PROTOCOLS, fold_results
 from lab.views import download, table
+
+ASSETS = Path(__file__).resolve().parents[2] / "assets"
+player = st.components.v2.component(
+    "protocol_player",
+    html=(ASSETS / "deck.html").read_text(encoding="utf-8"),
+    css=(ASSETS / "deck.css").read_text(encoding="utf-8"),
+    js=(ASSETS / "deck.js").read_text(encoding="utf-8"),
+)
+TRACKS = {
+    "no_resampling": (
+        "Original data",
+        "Split first. Train on the original class balance and score untouched rows.",
+    ),
+    "in_fold": (
+        "Inside-fold sampling",
+        "Create synthetic rows only after splitting. Validation AUC stays near chance.",
+    ),
+    "before_cv": (
+        "Sampling before CV",
+        "Sampling first leaks source records across folds and changes the validation mix.",
+    ),
+}
 
 
 def chart(cv):
@@ -46,11 +70,21 @@ def chart(cv):
 
 def render(audit):
     cv = audit["development_cv"]
-    st.html(f"""
-    <div class="intro">
-        <h2>Why did AUC reach {cv["before_cv"]["mean"]:.3f}? <span class="invalid status">Invalid</span></h2>
-        Synthetic rows were created before the folds were split, so training and validation could share source records.
-    </div>""")
+    tracks = [
+        {
+            **cv[key],
+            "name": name,
+            "validity": validity,
+            "title": TRACKS[key][0],
+            "story": TRACKS[key][1],
+        }
+        for key, (name, validity) in PROTOCOLS.items()
+    ]
+    player(data={"tracks": tracks, "digest": audit["dataset_sha256"]}, key="player")
+    st.html(
+        f'<div class="verdict"><strong>Do not use this model to target individuals.</strong> '
+        f"The invalid AUC of {cv['before_cv']['mean']:.3f} comes from splitting after synthetic sampling.</div>"
+    )
     plot, order = st.columns([8, 4], gap="medium")
     with plot:
         chart(cv)

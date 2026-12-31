@@ -9,40 +9,77 @@ from lab.views import download, table
 
 
 def interval_plot(audit):
-    h = audit["holdout"]
-    lower, upper = h["auc_ci"]
-    point = h["roc_auc"]
-    radius = max(abs(x - 0.5) for x in (lower, upper, point)) * 1.45
-    radius = min(0.5, max(0.05, radius))
+    metrics = {entry[0]: entry for entry in comparison(audit)}
+    metric = st.segmented_control(
+        "Holdout metric",
+        list(metrics),
+        default="ROC-AUC",
+        required=True,
+        key="metric",
+        label_visibility="collapsed",
+        persist_state="session",
+    )
+    _, model, _, delta, low, high, _, conclusion = metrics[metric]
+    if metric == "ROC-AUC":
+        lower, upper = audit["holdout"]["auc_ci"]
+        point, baseline, reference = model, 0.5, "0.50 · Chance"
+        caption = "Held-out ROC-AUC"
+    else:
+        lower, upper, point = low, high, delta
+        baseline, reference = 0.0, "0 · No change"
+        caption = f"{metric} improvement"
+    radius = max(abs(x - baseline) for x in (lower, upper, point)) * 1.45 or 0.01
+    digits = 4 if radius < 0.01 else 3
 
     def x(v):
-        return (v - 0.5 + radius) / (2 * radius)
+        return (v - baseline + radius) / (2 * radius)
 
-    tip = f"ROC-AUC {point} · 95% interval [{lower}, {upper}]"
+    tip = f"{caption} {point} · 95% interval [{lower}, {upper}]"
     st.html(f"""
     <div class="holdout">
-      <h3>Held-out ROC-AUC</h3>
+      <h3>{caption}</h3>
       <div class="legend">Logistic regression · n = {audit["test_rows"]:,} · {audit["test_positive"]:,} churners</div>
-      <div class="estimate"><strong>{point:.4f}</strong> &nbsp; 95% interval [{lower:.3f}, {upper:.3f}]</div>
+      <div class="estimate"><strong>{point:.4f}</strong> &nbsp; 95% interval [{lower:.{digits}f}, {upper:.{digits}f}]</div>
       <div class="track">
         <div class="reference" style="left:50%"></div>
         <div class="interval" style="left:{x(lower):%};width:{x(upper) - x(lower):%}"></div>
         <div class="point" tabindex="0" aria-label="{tip}" style="left:{x(point):%}"><span class="tip">{tip}</span></div>
       </div>
-      <div class="ticks"><span>{0.5 - radius:.2f}</span><span>0.50 · Chance</span><span>{0.5 + radius:.2f}</span></div>
-      <div class="legend">Zoomed axis · ROC-AUC</div>
+      <div class="ticks"><span>{baseline - radius:.{digits}f}</span><span>{reference}</span><span>{baseline + radius:.{digits}f}</span></div>
+      <div class="legend">Zoomed axis · {conclusion}</div>
     </div>""")
 
 
 def cohorts(audit, data):
     st.html("<h2>Observed churn in the full dataset</h2>")
-    group = st.selectbox(
+    by, within = st.columns(2)
+    group = by.selectbox(
         "Break down by", list(GROUPS), key="group", persist_state="session"
     )
-    rows = breakdown(data, group, audit["dataset_sha256"])
+    options = {"All listeners": None}
+    for name, col in GROUPS.items():
+        if name != group:
+            options.update(
+                {f"{name} · {v}": (col, v) for v in sorted(data[col].unique())}
+            )
+    selected = within.selectbox(
+        "Filter listeners",
+        list(options),
+        key="filter_" + group,
+        persist_state="session",
+    )
+    mask = options[selected]
+    sample = data
+    if mask:
+        col, label = mask
+        sample = data[data[col] == label]
+    if sample.empty:
+        st.info("No matching records. Choose a different filter.")
+        return
+    rows = breakdown(sample, group, audit["dataset_sha256"])
     rate = data.is_churned.mean()
     st.caption(
-        f"Descriptive data from all {len(data):,} rows. This selection does not filter or recompute the holdout results. Group differences are not causal."
+        f"Showing {len(sample):,} of {len(data):,} rows · {sample.is_churned.sum():,} churners ({sample.is_churned.mean():.2%}). This selection does not filter or recompute the holdout results. Group differences are not causal."
     )
     limit = min(1, max(0.4, rows.upper.max() * 1.15))
     tracks = []
@@ -74,7 +111,10 @@ def cohorts(audit, data):
             for label, n, total, p, lo, hi, note, _ in rows.itertuples(index=False)
         ],
     )
-    download(rows, "Download breakdown (CSV)", f"churn_{group.lower()}.csv")
+    if mask:
+        rows["filter"] = selected
+    tag = f"_{list(options).index(selected)}" if mask else ""
+    download(rows, "Download breakdown (CSV)", f"churn_{group.lower()}{tag}.csv")
 
 
 def render(audit, data, assets):
