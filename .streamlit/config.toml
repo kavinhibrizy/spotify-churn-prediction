@@ -1,0 +1,22 @@
+[client]
+toolbarMode = "minimal"
+
+[server]
+enableStaticServing = true
+
+[theme]
+base = "dark"
+primaryColor = "#1ed760"
+backgroundColor = "#101010"
+secondaryBackgroundColor = "#232323"
+textColor = "#f7f7f7"
+borderColor = "#393939"
+font = "DM Sans"
+headingFont = "DM Sans"
+baseRadius = "0.6rem"
+
+[[theme.fontFaces]]
+family = "DM Sans"
+url = "app/static/dm-sans.woff2"
+weight = "100 900"
+style = "normal"
