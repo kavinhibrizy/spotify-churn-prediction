@@ -1,4 +1,6 @@
 {
+  "schema_version": 2,
+  "development_positive": 1657,
   "dataset_sha256": "265ba72fc944b06d245fcfaa8b3b23a0503d66f948f8836c360aa591874537b6",
   "versions": {
     "numpy": "2.3.5",
@@ -14,6 +16,28 @@
   "forest_trees": 120,
   "development_cv": {
     "no_resampling": {
+      "validation": [
+        {
+          "rows": 1280,
+          "positives": 331
+        },
+        {
+          "rows": 1280,
+          "positives": 331
+        },
+        {
+          "rows": 1280,
+          "positives": 331
+        },
+        {
+          "rows": 1280,
+          "positives": 332
+        },
+        {
+          "rows": 1280,
+          "positives": 332
+        }
+      ],
       "folds": [
         0.488211473995524,
         0.46858515403398077,
@@ -25,6 +49,28 @@
       "std": 0.019361055954203003
     },
     "in_fold": {
+      "validation": [
+        {
+          "rows": 1280,
+          "positives": 331
+        },
+        {
+          "rows": 1280,
+          "positives": 331
+        },
+        {
+          "rows": 1280,
+          "positives": 331
+        },
+        {
+          "rows": 1280,
+          "positives": 332
+        },
+        {
+          "rows": 1280,
+          "positives": 332
+        }
+      ],
       "folds": [
         0.5000429773429815,
         0.48603077177757475,
@@ -36,6 +82,28 @@
       "std": 0.00605250748372175
     },
     "before_cv": {
+      "validation": [
+        {
+          "rows": 1898,
+          "positives": 949
+        },
+        {
+          "rows": 1897,
+          "positives": 948
+        },
+        {
+          "rows": 1897,
+          "positives": 948
+        },
+        {
+          "rows": 1897,
+          "positives": 949
+        },
+        {
+          "rows": 1897,
+          "positives": 949
+        }
+      ],
       "folds": [
         0.8891706760263425,
         0.8834238127631574,
@@ -55,6 +123,14 @@
     "auc_ci": [
       0.46717646532760715,
       0.5299159358403088
+    ],
+    "ap_improvement_ci": [
+      -0.02136879419522309,
+      0.01972517747328816
+    ],
+    "brier_improvement_ci": [
+      -0.0019137722867189392,
+      0.000279320057764184
     ]
   }
 }
