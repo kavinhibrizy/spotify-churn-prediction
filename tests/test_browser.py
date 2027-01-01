@@ -339,6 +339,67 @@ def test_linked_study(server, w):
         nav("costs")
         verify()
 
+    def predict():
+        import json
+
+        inputs = json.loads((ROOT / "audit_results.json").read_text())["predictions"]
+        nav("predict")
+        assert "251 expected" in text("#expectedCount")
+        assert "99.40 predicted vs 96 observed" in text("#calNote")
+        for index, (name, model) in enumerate(inputs["models"].items()):
+            click("#pickModel button", index)
+            for dim, groups in model["groups"].items():
+                l("#predictDimension").select_option(label=dim)
+                for i, (keyname, group) in enumerate(groups.items()):
+                    click("#predGroups button", i)
+                    assert l("#segment").input_value() == keyname
+                    assert (
+                        f"{group['expected']:.2f} predicted vs {group['actual']} observed"
+                        in text("#calNote")
+                    )
+                    assert name in text("#populationLabel")
+                    assert (
+                        abs(
+                            float(text("#mixCompare button[aria-pressed=true] em")[:-1])
+                            - 100 * group["expected"] / group["n"]
+                        )
+                        < 0.0051
+                    )
+                l("#segment").select_option(index=0)
+                expect(l("#predGroups button").first).to_have_attribute(
+                    "aria-pressed", "true"
+                )
+        click("#resetPrediction")
+        l("#predictDimension").select_option(label="Free · ads/week")
+        assert "Small sample" in text("#calNote")
+        key("#size", "End")
+        key("#share", "Home")
+        key("#share", "ArrowRight")
+        assert text("#shareValue") == "1%"
+        csv_rows = download("#downloadScenario")
+        assert len(csv_rows) == 3
+        for row in csv_rows:
+            if row["method"] == "Training prior":
+                predicted = inputs["prior"]
+            else:
+                groups = inputs["models"][row["method"]]["groups"]["Free · ads/week"]
+                first, *others = groups.values()
+                predicted = 0.01 * first["expected"] / first["n"] + 0.99 * sum(
+                    o["expected"] for o in others
+                ) / sum(o["n"] for o in others)
+            assert float(row["expected_churn"]) == pytest.approx(10000 * predicted)
+        for i in [2, 1, 0]:
+            click("#mixCompare button", i)
+            assert csv_rows[i]["method"] in text("#scenarioNote")
+        click("#predict summary")
+        click("#openThreshold")
+        expect(l("#threshold-text")).to_have_text("0.260")
+        nav("home")
+        click("#resetAll")
+        nav("predict")
+        assert text("#sizeValue") == "1,000" and text("#shareValue") == "100%"
+        assert text("#expectedCount").startswith("251")
+
     def leak():
         nav("home")
         click("#why")
@@ -388,7 +449,7 @@ def test_linked_study(server, w):
         assert "0.4972" in text("#leakNote")
 
     try:
-        for exercise in (leak, cohort, costs, science, evidence):
+        for exercise in (predict, leak, cohort, costs, science, evidence):
             exercise()
             fits()
     finally:

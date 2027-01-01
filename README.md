@@ -4,11 +4,12 @@
 
 The data contains ten potential predictors, an identifier and a churn label. The source, observation dates and label definition are unverified. The full sample has 2,071 churners (25.8875%). No individual predictions or recommendations appear in the app.
 
-## Three questions to try
+## Four questions to try
 
 1. **Can a model miss every churner and still score 74% accuracy?** In Explore, choose **Default · 0.50**, then **Try 0.26**. Select **False alarm** to highlight the retained listeners who cross the cutoff.
 2. **Where did the high score come from?** Select the Leakage chart on Overview. Compare the invalid before-CV result with training-only sampling. Pick any fold to see which observations were scored.
 3. **What changes when a group is selected?** In Evidence, break down by Market, filter to Premium and choose a market. **Open in Cohorts** carries both filters over. The holdout estimates stay fixed.
+4. **Can a model estimate the right total while ranking poorly?** In Predict, try both models on 1,000 Free listeners. Switch to Score bands to see whether observed churn rises with predicted risk.
 
 ## Run the interactive report
 
@@ -24,6 +25,7 @@ python -m streamlit run app.py
 ```
 
 - **Overview** opens with three clickable charts. Open the model evidence, inspect the invalid split or compare illustrative costs. The policy chart follows changes to the assumptions. Reset here restores all views.
+- **Predict** compares two fitted models and the training prevalence. Choose a segment, drag its share or change the audience size. Select a row in the observed comparison to load the segment. Download the three scenarios as CSV.
 - **Explore** starts with a question. Can a model reach 74% accuracy and still miss every churner? Drag the score cutoff, select a cell of the confusion matrix or click a point on the ROC or precision–recall curve. Try **Default · 0.50**, **Try 0.26** and **Notebook · 0.01**. The metrics and counts change together.
   - **Features** compares five numeric distributions by subscription plan. Choose any bin for exact counts and the churn rate within that bin. Each bar uses its own outcome group as the denominator. Edges stay fixed across plans.
   - **Models** compares five archived estimators across six metrics. Select a row to inspect training and validation AUC and the fold standard deviation. The results come from the saved table for two repeats of five-fold cross-validation.
@@ -37,7 +39,25 @@ Streamlit validates the inputs and builds a shared v2 component. The six views u
 
 **Data scope.** The cohort explorer sends six columns from the public CSV to the browser for local filtering and download. These are country, subscription type, device type, age, skip rate and observed churn. It excludes user IDs and individual prediction scores. Keep this deployment limited to public demonstration data.
 
-The dashboard reads the CSV, the schema v3 audit and archived notebook outputs. It verifies the SHA-256 digest after normalizing CRLF to LF and checks the recorded counts and metrics. Missing, inconsistent or stale evidence stops the report. Model fitting, resampling and bootstrapping run only in the offline audit. The app never loads the serialized model.
+The dashboard reads the CSV, the schema v4 audit and archived notebook outputs. It verifies the SHA-256 digest after normalizing CRLF to LF and checks the recorded counts and metrics. Missing, inconsistent or stale evidence stops the report. Model fitting, resampling and bootstrapping run only in the offline audit. The app never loads the serialized model.
+
+To create an offline copy with the same six public data columns, use `python export_html.py churn-demo.html` and open the new file in a browser. No server or external font request is needed to view the export.
+
+## Predict a group total
+
+Both pipelines fit only on 6,400 development rows. The offline audit sums probabilities on the same 1,600 previously used holdout rows. The forest here has 120 trees and uses the original class balance. It is separate from the archived notebook comparison. No model is retrained during an interaction.
+
+| Method | Expected churners | Observed churners | ROC-AUC | Brier loss |
+|---|---:|---:|---:|---:|
+| Training prevalence | 414.25 | 414 | 0.5000 | 0.1918 |
+| Logistic regression | 413.65 | 414 | 0.4965 | 0.1927 |
+| Random forest | 433.58 | 414 | 0.5379 | 0.1952 |
+
+Logistic regression closely matches the overall number yet ranks near chance. Random forest has the highest point estimate for AUC here, but its Brier loss is worse than the constant benchmark. A single reused sample cannot establish a model winner.
+
+For a simulated audience of size N and selected share w, the estimate is `N × (w × selected mean score + (1 − w) × remaining mean score)`. The remaining listeners retain their observed mix. Observed comparison rows always show the original counts. Score bands are model-specific holdout quantiles with ties kept together. Their membership can differ between models. Wilson intervals apply to observed rates only. The estimates have no calendar horizon and should not guide individual targeting.
+
+Every Free listener in the full CSV has positive weekly ad exposure, while the other plans report zero. The weekly ad breakdown therefore compares only Free listeners, including 396 in the holdout. These are associations, with small samples in several bands. They cannot establish the effect of changing ad exposure.
 
 ## Replay the decision threshold
 
@@ -109,6 +129,8 @@ On Linux systems that need browser libraries, use `python -m playwright install 
 | `app.py`, `lab/dashboard.py`, `lab/views/` | Streamlit entry point, component data and view generation |
 | `assets/study.html`, `assets/study.js`, `assets/cohorts.js` | Navigation, linked charts, cohort filtering and exports |
 | `lab/evidence.py`, `lab/calculations.py` | Data validation, interval and policy calculations, exports |
+| `lab/predictions.py`, `assets/predict.js` | Offline scoring summaries, interactive group simulation and CSV export |
+| `export_html.py` | Build a portable single-file demo from the same controls and evidence |
 | `leakage_audit.py`, `audit_results.json` | Offline experiment and versioned evidence |
 | `spotify_churn_dataset.csv` | Source data |
 | `.streamlit/config.toml`, `assets/app.css` | Theme and responsive layout |

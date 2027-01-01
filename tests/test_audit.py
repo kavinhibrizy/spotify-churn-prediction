@@ -107,6 +107,16 @@ class TestAudit(unittest.TestCase):
             "test_positive",
         ):
             self.assertEqual(actual[key], expected[key])
+        for name, model in expected["predictions"]["models"].items():
+            generated = actual["predictions"]["models"][name]
+            for metric in ("auc", "brier"):
+                self.assertAlmostEqual(model[metric], generated[metric], places=12)
+            for dim, groups in model["groups"].items():
+                for group, row in groups.items():
+                    new = generated["groups"][dim][group]
+                    self.assertEqual(row["n"], new["n"])
+                    self.assertEqual(row["actual"], new["actual"])
+                    self.assertAlmostEqual(row["expected"], new["expected"], places=9)
         for key, run in expected["development_cv"].items():
             new = actual["development_cv"][key]
             self.assertEqual(new["validation"], run["validation"])

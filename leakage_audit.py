@@ -19,6 +19,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from lab.calculations import policy_cost
+from lab.predictions import prediction_report
 
 __all__ = ["audit", "interpolate_minority", "policy_cost"]
 
@@ -166,8 +167,18 @@ def audit(data_path=ROOT / "spotify_churn_dataset.csv"):
     lr.fit(X_train, y_train)
     prob = lr.predict_proba(X_test)[:, 1]
     actual = y_test.to_numpy()
+    # Fit the original-data protocol once on development rows only.
+    rf = make_pipeline(preprocessor(X_train), forest(SEED))
+    rf.fit(X_train, y_train)
+    predictions = prediction_report(
+        X_test,
+        actual,
+        {"Logistic regression": prob, "Random forest": rf.predict_proba(X_test)[:, 1]},
+        y_train.mean(),
+    )
     return {
-        "schema_version": 3,
+        "schema_version": 4,
+        "predictions": predictions,
         "threshold_sweep": threshold_sweep(actual, prob),
         "development_positive": int(y_train.sum()),
         "dataset_sha256": hashlib.sha256(
